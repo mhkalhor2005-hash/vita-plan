@@ -620,7 +620,7 @@ const CFG={
  brandMap:{},           // برند هر مکمل، مثلاً {d3:"یوروویتال",omega3:"عبیدی"}
  reviews:[]             // فقط نظر واقعی: {name:"سارا",plan:"BeautyPlan",stars:5,text:"..."}
 };
-const BUILD="1795691262";
+const BUILD="1796584932";
 const IMG={logo:"assets/logo.png",sport:"assets/sport.jpg",slim:"assets/slim.jpg",beauty:"assets/beauty.jpg"};
 const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 const toEn=s=>String(s||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -1253,6 +1253,8 @@ function compute(S){
  if(list.some(x=>x.k==="ashwa"))note("اشواگاندا: در صورت زردی، ادرار تیره یا خارش، مصرف را قطع و با پزشک مشورت کن.",["odsAsh","lt"]);
  if(list.some(x=>x.k==="berberine"))note("بربرین: با متفورمین، انسولین و بسیاری داروها (از طریق CYP3A4) تداخل دارد؛ قبل از هر داروی جدید به داروساز بگو.",["mlBerb"]);
  if(side.length)note("مکمل‌های پودری (مثل "+side.map(x=>x.n.replace(/ \(پودر\)/,"")).join("، ")+") در ساشه جا نمی‌شوند و جداگانه پیشنهاد می‌شوند.");
+ /* پلن فقط از هدف‌ها: جواب‌های یک بخش بدون هدف مرتبط پلن را عوض نمی‌کند؛ بارداری، شیردهی و نوجوان همیشه Personalized */
+ if(!G(4))plan.beauty=0;if(!G(5)&&!G(7))plan.sport=0;if(!G(6)&&!dc("glp1"))plan.slim=0;if(pl||teen)plan={sport:0,slim:0,beauty:0};
  const top=Object.entries(plan).sort((a,b)=>b[1]-a[1]);
  let pk=top[0][1]>=4&&top[0][1]-top[1][1]>=2?top[0][0]:"expert";
  const review=flags.some(f=>f.bad)||teen||pl;
@@ -1861,9 +1863,10 @@ function goodHTML(){const a=S.a,h=(id,i)=>{const v=a[id];return Array.isArray(v)
  if(h("GI02",0))L.push(["گوارش منظم","پایه‌ی جذب درست مکمل‌ها."]);
  if(!L.length)return"";
  return `<section class="sec reveal"><h2>کارهایی که درست انجام می‌دی <span class="n">${fa(L.length)} مورد</span></h2><div class="good">${L.slice(0,6).map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join("")}</div></section>`}
-function etaHTML(){const g=S.a.G||[];const M=[[0,"انرژی",1,2,"اگه علت خستگی کمبود آهن، B12 یا D باشه؛ هموگلوبین در ۴ تا ۸ هفته بالا می‌ره."],[1,"خواب",0.25,1,"منیزیم و ملاتونین در چند روز تا چند هفته."],[2,"تمرکز",2,3,"کارآزمایی‌های امگا ۳ معمولاً ۱۲ هفته‌ای هستن."],[3,"ایمنی",2.5,3.5,"در طول یک فصل سنجیده می‌شه، نه چند روز."],[4,"مو و ناخن",3,6,"ناخن ماهی حدود ۳٫۵ میلی‌متر و مو حدود ۱ سانتی‌متر رشد می‌کنه؛ تغییر از ریشه دیده می‌شه."],[5,"ورزش و ریکاوری",0.75,1,"کراتین روزانه ۳ گرم در حدود ۴ هفته عضله رو اشباع می‌کنه."],[6,"مدیریت وزن",2,3,"فقط همراه رژیم و فعالیت؛ اثر مکمل به‌تنهایی کمه."]];
+const etaLbl=(a,b)=>a<1?`${fa(Math.round(a*4))} تا ${fa(Math.round(b*4))} هفته`:`${fa(a).replace(".","٫")} تا ${fa(b).replace(".","٫")} ماه`;
+function etaHTML(){const g=S.a.G||[];const M=[[0,"انرژی",1,2,"اگه علت خستگی کمبود آهن، B12 یا D باشه؛ هموگلوبین در ۴ تا ۸ هفته بالا می‌ره."],[1,"خواب",0.25,1,"منیزیم و ملاتونین در چند روز تا چند هفته.","چند روز تا ۴ هفته"],[2,"تمرکز",2,3,"کارآزمایی‌های امگا ۳ معمولاً ۱۲ هفته‌ای هستن."],[3,"ایمنی",2.5,3.5,"در طول یک فصل سنجیده می‌شه، نه چند روز."],[4,"مو و ناخن",3,6,"ناخن ماهی حدود ۳٫۵ میلی‌متر و مو حدود ۱ سانتی‌متر رشد می‌کنه؛ تغییر از ریشه دیده می‌شه."],[5,"ورزش و ریکاوری",0.75,1,"کراتین روزانه ۳ گرم در حدود ۴ هفته عضله رو اشباع می‌کنه.","۳ تا ۴ هفته"],[6,"مدیریت وزن",2,3,"فقط همراه رژیم و فعالیت؛ اثر مکمل به‌تنهایی کمه."]];
  const R=M.filter(m=>g.includes(m[0]));R.push([-1,"سطح ویتامین D خون",2,3,"حدود سه ماه طول می‌کشه تا به سطح پایدار برسه؛ زمان آزمایش دوباره."]);
- const W=6;return `<section class="sec reveal"><h2>کِی تفاوت رو حس می‌کنی؟ <span class="n">تخمین بر اساس مطالعات</span></h2><div class="eta">${R.map(([_,t,a,b,d])=>`<div class="er"><b>${t}</b><div class="et" aria-label="${fa(a)} تا ${fa(b)} ماه"><i style="inset-inline-start:${a/W*100}%;width:${Math.max(4,(b-a)/W*100)}%"></i></div><p>${d}</p></div>`).join("")}<div class="eax"><span>شروع</span><span>۲ ماه</span><span>۴ ماه</span><span>۶ ماه</span></div></div><p class="qhint">بدن هر کس متفاوته؛ مصرف منظم هر روزه مهم‌ترین عامله. اگه بعد از این بازه تغییری حس نکردی، داروساز برنامه رو بازبینی می‌کنه.</p></section>`}
+ const W=6;return `<section class="sec reveal"><h2>کِی تفاوت رو حس می‌کنی؟ <span class="n">تخمین بر اساس مطالعات</span></h2><div class="eta">${R.map(([_,t,a,b,d,lb])=>{lb=lb||etaLbl(a,b);return `<div class="er"><b>${t} <span class="n">${lb}</span></b><div class="et" aria-label="${lb}"><i style="inset-inline-start:${a/W*100}%;width:${Math.max(4,(b-a)/W*100)}%"></i></div><p>${d}</p></div>`}).join("")}<div class="eax"><span>شروع</span><span>۲ ماه</span><span>۴ ماه</span><span>۶ ماه</span></div></div><p class="qhint">بدن هر کس متفاوته؛ مصرف منظم هر روزه مهم‌ترین عامله. اگه بعد از این بازه تغییری حس نکردی، داروساز برنامه رو بازبینی می‌کنه.</p></section>`}
 function bmiOf(){const hh=+S.b.h/100,ww=+S.b.w;return hh&&ww?ww/(hh*hh):null}
 function result(){
  const R=compute(S),P=PLANS[R.plan],first=S.b.name.split(" ")[0];
